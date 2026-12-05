@@ -21,6 +21,7 @@ const suites = [
   'test-openclaw-memory.js',
   'test-memory-command.js',
   'test-callbacks.js',
+  'test-voice-approvals.js',
   'test-session-exporter.js',
   'test-export-command.js',
   'test-update-checker.js',

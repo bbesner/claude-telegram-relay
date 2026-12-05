@@ -6,6 +6,7 @@ const { createFixtureHome, cleanupFixtureHome, IDS } = require('./fixtures');
 const fx = createFixtureHome();
 process.env.HOME = fx.home;
 process.env.LOG_LEVEL = 'warn';
+process.env.CLAUDE_PATH = process.execPath; // /info loads the CLI module but does not run it.
 
 const { registerCommands, getPassthroughPrompt } = require('../lib/commands');
 

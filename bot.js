@@ -24,6 +24,7 @@ const { enqueue } = require('./lib/message-queue');
 const { registerCommands, getPassthroughPrompt, isOpenclawAvailable, notifyCompletion } = require('./lib/commands');
 const jobRunner = require('./lib/job-runner');
 const { registerCallbackHandlers, buildResponseKeyboard, handleSaveReplyIfPresent } = require('./lib/callbacks');
+const { startVoiceApprovals } = require('./lib/voice-approvals');
 const { downloadTelegramFile, extractMediaInfo, buildMediaPrompt, extractCreatedFiles } = require('./lib/media');
 const { startPeriodicCheck: startUpdateCheck } = require('./lib/update-checker');
 const log = require('./lib/logger');
@@ -132,7 +133,12 @@ bot.getMe().then((me) => {
 // --- Register commands ---
 const BOT_START_TIME = Date.now();
 registerCommands(bot);
-registerCallbackHandlers(bot, BOT_START_TIME);
+const voiceApprovals = startVoiceApprovals(bot, {
+  socketPath: process.env.VOICE_APPROVAL_SOCKET,
+  owner: process.env.VOICE_APPROVAL_USER_ID,
+  isAuthorized,
+});
+registerCallbackHandlers(bot, BOT_START_TIME, voiceApprovals?.handle);
 
 // --- Main message handler ---
 bot.on('message', async (msg) => {
@@ -448,6 +454,7 @@ function escapeForHtml(str) {
 
 // --- Graceful shutdown ---
 function shutdown(signal) {
+  voiceApprovals?.stop();
   log.info('Shutting down', { signal });
   bot.stopPolling();
   setTimeout(() => process.exit(0), 2000);
