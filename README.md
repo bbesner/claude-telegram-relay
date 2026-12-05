@@ -12,6 +12,15 @@ The relay is a pure message shuttle — **zero AI tokens** are consumed by the r
 
 **Works standalone with any Claude Code CLI setup** — no other tools or plugins required. You can optionally pair it with [FlipClaw](https://github.com/bbesner/flipclaw) if you want persistent cross-session memory, but every feature below works without it.
 
+## Optional voice approvals
+
+To connect to a local MemStem Voice Pilot, set `VOICE_APPROVAL_SOCKET` to the
+pilot's Unix socket path and `VOICE_APPROVAL_USER_ID` to one Telegram user ID
+from `ALLOWED_USER_IDS`. The relay delivers approval buttons through its existing
+bot connection and forwards taps from that user's private chat. The relay account
+needs access to the socket. Leaving `VOICE_APPROVAL_SOCKET` empty disables the
+integration.
+
 ## Features
 
 - **Session browser** — `/sessions` lists all recent Claude Code sessions across every interface (Desktop, VS Code, Telegram) so you can pick up any thread from your phone
