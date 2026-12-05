@@ -41,8 +41,10 @@ if (!process.env.ALLOWED_USER_IDS) {
 
 const GROUP_MODE = process.env.GROUP_MODE || 'mention';
 
-// --- Create bot with polling ---
-const bot = new TelegramBot(process.env.TELEGRAM_BOT_TOKEN, { polling: true });
+// Telegram retains a bot's previous update filter when allowed_updates is omitted.
+const bot = new TelegramBot(process.env.TELEGRAM_BOT_TOKEN, {
+  polling: { params: { allowed_updates: ['message', 'callback_query'] } },
+});
 let botInfo;
 
 // Commands published to Telegram so they appear in the native `/` autocomplete

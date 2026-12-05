@@ -49,6 +49,8 @@ test('the relay delivers notices and forwards decisions only from the chosen pri
   assert.equal(await relay.handle({ ...query, data: 'existing-action' }), false);
   assert.equal(await relay.handle({ ...query, from: { id: 322 } }), true);
   assert.equal(await relay.handle({ ...query, message: { chat: { id: -321, type: 'group' } } }), true);
+  assert.equal(await relay.handle({ ...query, message: undefined, inline_message_id: 'inline' }), true);
+  assert.deepEqual(calls.at(-1), ['answer', 'callback', { text: 'Open the bot’s private chat to approve.' }]);
   assert.equal(requests.filter(packet => packet.action === 'decide').length, 0);
   assert.equal(await relay.handle(query), true);
   assert.deepEqual(requests.filter(packet => packet.action === 'decide'), [{ action: 'decide', user_id: '321', button }]);
