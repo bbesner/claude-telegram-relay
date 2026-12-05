@@ -26,12 +26,13 @@ function ok(label, cond, extra) {
 let setMyCommandsCalls = 0;
 let lastCommands = null;
 let handlerCount = 0;
+let allowedUpdates;
 
 const origLoad = Module._load;
 Module._load = function (request, parent, ...rest) {
   if (request === 'node-telegram-bot-api') {
     return class FakeBot {
-      constructor(token, opts) { this._opts = opts; }
+      constructor(token, opts) { allowedUpdates = opts.polling?.params?.allowed_updates; }
       getMe() { return Promise.resolve({ id: 999, username: 'fake_bot', first_name: 'Fake' }); }
       onText(regex, handler) { handlerCount++; }
       on(event, handler)     { /* noop */ }
@@ -58,6 +59,8 @@ try {
 // Give the getMe().then() a tick to resolve so setMyCommands fires
 setTimeout(() => {
   ok('onText handlers registered',      handlerCount >= 8);
+  ok('Telegram polling subscribes to messages and button callbacks',
+    allowedUpdates?.includes('message') && allowedUpdates?.includes('callback_query'));
   ok('setMyCommands called on startup', setMyCommandsCalls === 1);
   ok('setMyCommands sent >= 10 commands', lastCommands && lastCommands.length >= 10);
 
